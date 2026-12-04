@@ -109,7 +109,9 @@ cd frontend && npm run test:ci           # Vitest unit tests
 | `ReferralApiIntegrationTest` | JSON and XML intake, idempotency, validation errors, the full pathway, 409 on stale versions and invalid actions, filters, correlation ids |
 | `OutboxAndNotificationIntegrationTest` | Outbox → Kafka → consumer, and redelivered events processed once |
 | `SlaReportIntegrationTest` | The batch job reports only open referrals past target, and the CSV can be downloaded |
-| Angular specs | API client, error handling, worklist, referral actions and the stale-version reload |
+| `OpenApiIntegrationTest` | The OpenAPI document describes the referral endpoints, and Swagger UI is served |
+| Angular specs | API client, error handling, worklist, referral actions, history and the stale-version reload |
+| CI job "Container images" | Both images build, `docker compose --profile full` comes up healthy, and the UI reaches the API through nginx |
 
 ## Project layout
 
