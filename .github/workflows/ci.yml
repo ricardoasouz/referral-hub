@@ -85,9 +85,11 @@ jobs:
           ignore-unfixed: true
           format: sarif
           output: trivy-results.sarif
+      # Upload whenever Trivy produced results, even if a later step failed; if Trivy never ran, there is
+      # nothing to upload, and failing here would only hide the step that really failed.
       - name: Upload Trivy results
-        if: always()
-        uses: github/codeql-action/upload-sarif@v3
+        if: always() && hashFiles('trivy-results.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: trivy-results.sarif
           category: trivy
