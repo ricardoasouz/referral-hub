@@ -12,4 +12,8 @@ Measures in place:
 - Correlation ids from callers are accepted only if they are short and plain, so they cannot inject log lines.
 - Events, metrics and the SLA report carry no patient data; worklists mask the health identifier.
 - CI runs CodeQL, Trivy (dependencies and configuration) and Gitleaks (secrets); Dependabot keeps dependencies current.
+- Third-party GitHub Actions are pinned to a full commit SHA, with the version in a comment that Dependabot updates.
+  A tag can be moved to other code; in March 2026 most `aquasecurity/trivy-action` tags were rewritten to steal CI
+  credentials ([GHSA-69fq-xp46-6x23](https://github.com/aquasecurity/trivy/security/advisories/GHSA-69fq-xp46-6x23)).
+  Actions owned by GitHub (`actions/*`, `github/codeql-action`) use major-version tags.
 - Container images run as a non-root user.
