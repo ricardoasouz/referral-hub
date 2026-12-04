@@ -9,7 +9,7 @@ COPY . .
 RUN npm run build
 
 # ---- serve (nginx as a non-root user, listening on 8080) ----
-FROM nginxinc/nginx-unprivileged:1.27-alpine
+FROM nginxinc/nginx-unprivileged:1.31-alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /workspace/dist/referral-hub-web/browser /usr/share/nginx/html
 EXPOSE 8080
