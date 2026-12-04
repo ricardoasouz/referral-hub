@@ -9,6 +9,8 @@ GitHub Actions with CodeQL, Trivy and Gitleaks · built with AI-assisted develop
 
 > Portfolio project. All patient data is fictional, and there is no authentication yet (backlog RH-8).
 
+![The referral worklist: open referrals sorted by waiting-time target, overdue ones flagged](docs/images/worklist.png)
+
 ## What it does
 
 - **Two intake channels, one set of rules.** `POST /api/referrals` takes JSON or XML. XML is parsed securely
@@ -23,6 +25,16 @@ GitHub Actions with CodeQL, Trivy and Gitleaks · built with AI-assisted develop
   daily and on demand, with no patient data in it.
 - **Operable.** RFC 9457 Problem Details, correlation ids from the browser through Kafka, health probes,
   Prometheus metrics, alert rules and a runbook.
+
+## Screenshots
+
+A referral after triage. The status change is audited, and the notification to the GP came back through Kafka:
+
+![Referral detail after triage, with its history and the GP notification](docs/images/referral-detail.png)
+
+An XML message that breaks the schema. Every error comes back at once, with its line and column:
+
+![The XML intake tab showing five schema errors with line and column](docs/images/new-referral-xml-errors.png)
 
 ## Where to look
 
