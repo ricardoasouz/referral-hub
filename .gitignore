@@ -11,6 +11,8 @@ frontend/coverage/
 # IDEs and OS
 .idea/
 *.iml
+# Local editor settings (frontend/.vscode holds the shared Angular recommendations and is kept)
+/.vscode/
 .DS_Store
 
 # Local settings and secrets
