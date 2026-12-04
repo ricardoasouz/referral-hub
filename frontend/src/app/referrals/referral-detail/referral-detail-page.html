@@ -64,8 +64,7 @@
         <ol class="timeline">
           @for (change of r.history; track $index) {
             <li>
-              <strong>{{ statusLabels[change.toStatus] }}</strong>
-              <span class="muted small"
+              <strong>{{ statusLabels[change.toStatus] }}</strong>&ngsp;<span class="muted small"
                 >{{ change.changedAt | date: 'd MMM y, HH:mm' }} · {{ change.changedBy }}</span
               >
               @if (change.note) {

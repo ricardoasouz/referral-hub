@@ -39,6 +39,14 @@ describe('ReferralDetailPage', () => {
     );
   }
 
+  it('separates each status in the history from its time', async () => {
+    const fixture = await render();
+    const entry = (fixture.nativeElement as HTMLElement).querySelector('.timeline li');
+
+    // Angular drops whitespace-only text between elements, which once rendered "Received1 Dec 2026".
+    expect(entry?.textContent?.replace(/\s+/g, ' ').trim()).toMatch(/^Received \d{1,2} Dec 2026, /);
+  });
+
   it('offers only the actions the status allows', async () => {
     const fixture = await render();
 
