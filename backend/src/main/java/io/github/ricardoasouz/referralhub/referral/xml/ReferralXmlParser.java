@@ -69,8 +69,11 @@ public class ReferralXmlParser {
             unmarshaller.setSchema(schema);
             unmarshaller.setEventHandler(event -> {
                 errors.add(toApiError(event));
-                // Keep going after ordinary schema errors so all of them are reported; stop on fatal ones.
-                return event.getSeverity() != ValidationEvent.FATAL_ERROR;
+                // Always continue, so the sender gets every schema error in one response. The severity cannot
+                // decide this: JAXB reports every schema error as FATAL_ERROR (see
+                // docs/incidents/2026-12-04-xml-only-first-schema-error.md). Input that cannot be read
+                // (malformed XML, a DOCTYPE) still stops the parse, because the SAX parser itself throws.
+                return true;
             });
             Object result = unmarshaller.unmarshal(secureSource(xml));
             if (!errors.isEmpty()) {

@@ -67,7 +67,12 @@ class ReferralApiIntegrationTest extends IntegrationTestSupport {
                         .content(readResource("messages/referral-invalid.xml")))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.type").value(endsWith("/invalid-xml")))
-                .andExpect(jsonPath("$.errors[0].line").isNumber());
+                .andExpect(jsonPath("$.errors[0].line").isNumber())
+                // Every schema error in one response, as documented in docs/api.md: the bad date (two errors)
+                // and the missing <referrer> block on line 9.
+                .andExpect(jsonPath("$.errors", hasSize(3)))
+                .andExpect(jsonPath("$.errors[2].line").value(9))
+                .andExpect(jsonPath("$.errors[2].message", containsString("referrer")));
 
         assertThat(jdbcTemplate.queryForObject("select count(*) from referral", Integer.class)).isZero();
     }

@@ -24,4 +24,7 @@ and XML parsing is a classic attack surface (XXE, entity expansion).
 
 - Senders get precise, actionable errors; support gets the same errors in the logs.
 - Unit tests cover a valid message, an invalid one (several errors with line numbers) and an XXE attempt.
+- JAXB reports every schema error as `FATAL_ERROR`, so the parser cannot use severity to decide when to stop. Its
+  event handler always continues, and the SAX parser stops on its own on malformed XML or a DOCTYPE. See
+  `docs/incidents/2026-12-04-xml-only-first-schema-error.md`.
 - The format is a simplified demo schema, not HL7 or FHIR. Mapping to FHIR R4 `ServiceRequest` is backlog RH-11.

@@ -48,10 +48,14 @@ class ReferralXmlParserTest {
     void refusesADoctypeSoExternalEntitiesCannotBeRead() throws IOException {
         String xml = read("messages/referral-xxe.xml");
 
+        // The event handler asks JAXB to continue after every error. The parser must still stop at the DOCTYPE
+        // (line 2), so exactly one error: nothing after it, including the &secret; entity, is ever processed.
         assertThatThrownBy(() -> parser.parse(xml))
                 .isInstanceOfSatisfying(XmlMessageException.class, error ->
-                        assertThat(error.errors()).anySatisfy(problem ->
-                                assertThat(problem.message()).containsIgnoringCase("DOCTYPE")));
+                        assertThat(error.errors()).singleElement().satisfies(problem -> {
+                            assertThat(problem.message()).containsIgnoringCase("DOCTYPE");
+                            assertThat(problem.line()).isEqualTo(2);
+                        }));
     }
 
     @Test
