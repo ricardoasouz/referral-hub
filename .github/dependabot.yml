@@ -11,6 +11,9 @@ updates:
       # The Spring Boot 4 upgrade is a planned piece of work (backlog RH-7), not an automatic bump.
       - dependency-name: org.springframework.boot:spring-boot-starter-parent
         update-types: ["version-update:semver-major"]
+      # springdoc-openapi 3.x requires Spring Boot 4; it moves with RH-7.
+      - dependency-name: org.springdoc:*
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: npm
     directory: /frontend
@@ -19,6 +22,13 @@ updates:
     groups:
       angular:
         patterns: ["@angular/*"]
+    ignore:
+      # Angular majors need `ng update` and its code migrations, not a version bump.
+      - dependency-name: "@angular/*"
+        update-types: ["version-update:semver-major"]
+      # Each Angular release supports a fixed TypeScript range; TypeScript majors move with Angular majors.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
@@ -29,3 +39,14 @@ updates:
     directories: ["/backend", "/frontend"]
     schedule:
       interval: weekly
+    ignore:
+      # Java and Node versions are chosen on purpose and move everywhere at once (backlog RH-16):
+      # tests must run on the same Java as production.
+      - dependency-name: eclipse-temurin
+        update-types: ["version-update:semver-major"]
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
+      # The build image's tag carries its JDK ("3.9-eclipse-temurin-21"), and a Maven minor bump can change that
+      # JDK. The floating "3.9" tag already picks up Maven patch releases.
+      - dependency-name: maven
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]

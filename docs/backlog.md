@@ -78,3 +78,13 @@ As an API client, I want standard HTTP concurrency control, so that I can use or
 As support, I want JSON logs and traces that follow a referral across HTTP and Kafka.
 
 - Logs are written in ECS JSON; OpenTelemetry traces span the request, the outbox relay and the consumer.
+
+### RH-16: Next LTS runtimes
+
+As a maintainer, I want the service on the next long-term-support runtimes, chosen on purpose rather than by an
+automatic image bump.
+
+- Java 25 LTS everywhere at once: `java.version`, `setup-java` in CI, and both images in `backend/Dockerfile`, so
+  tests run on the same Java version as production. The Node LTS current at the time, in CI and the UI image.
+- Dependabot's ignore rules for these majors in `.github/dependabot.yml` are updated with the move.
+- An ADR records the decision; the evidence log records what changed and what broke.
