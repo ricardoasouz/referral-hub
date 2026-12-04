@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Valid referral message (synthetic data). -->
+<referral xmlns="urn:referralhub:referral:v1" messageId="GP0421-2026-000187">
+    <patient>
+        <name>Aoife Byrne</name>
+        <dateOfBirth>1984-03-12</dateOfBirth>
+        <healthIdentifier>IHI-4821-7730</healthIdentifier>
+    </patient>
+    <referrer>
+        <name>Dr Sean Walsh</name>
+        <practiceCode>GP0421</practiceCode>
+    </referrer>
+    <specialty>CARDIOLOGY</specialty>
+    <requestedPriority>SOON</requestedPriority>
+    <clinicalSummary>Exertional chest tightness for six weeks. Non-specific ST changes on resting ECG. Synthetic example.</clinicalSummary>
+</referral>

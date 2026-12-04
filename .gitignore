@@ -1,0 +1,20 @@
+# Backend
+backend/target/
+backend/reports/
+
+# Frontend (see also frontend/.gitignore)
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/coverage/
+
+# IDEs and OS
+.idea/
+*.iml
+.DS_Store
+
+# Local settings and secrets
+.env
+*.local
+.claude/settings.local.json
+*.log

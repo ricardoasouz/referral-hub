@@ -1,0 +1,28 @@
+<header class="topbar">
+  <div class="container topbar-inner">
+    <a class="brand" routerLink="/">Referral Hub</a>
+    <nav aria-label="Main">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+        >Worklist</a
+      >
+      <a routerLink="/referrals/new" routerLinkActive="active">New referral</a>
+    </nav>
+    <label class="acting-as">
+      Acting as
+      <input
+        [value]="user.name()"
+        (change)="onNameChange($event)"
+        aria-label="Clinician name for the audit trail"
+      />
+    </label>
+  </div>
+</header>
+
+<main class="container">
+  <router-outlet />
+</main>
+
+<footer class="container footer muted small">
+  Demo system for a portfolio. All patient data is fictional. API docs at
+  <a href="/swagger-ui.html">/swagger-ui.html</a>.
+</footer>

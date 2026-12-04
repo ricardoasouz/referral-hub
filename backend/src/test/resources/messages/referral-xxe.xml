@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE referral [
+    <!ENTITY secret SYSTEM "file:///etc/passwd">
+]>
+<!-- An XML external entity (XXE) attack: the parser must refuse it, not read the file. -->
+<referral xmlns="urn:referralhub:referral:v1" messageId="GP0421-2026-000189">
+    <patient>
+        <name>&secret;</name>
+        <dateOfBirth>1984-03-12</dateOfBirth>
+        <healthIdentifier>IHI-4821-7730</healthIdentifier>
+    </patient>
+    <referrer>
+        <name>Dr Sean Walsh</name>
+        <practiceCode>GP0421</practiceCode>
+    </referrer>
+    <specialty>CARDIOLOGY</specialty>
+    <requestedPriority>SOON</requestedPriority>
+    <clinicalSummary>XXE probe.</clinicalSummary>
+</referral>

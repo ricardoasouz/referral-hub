@@ -1,0 +1,10 @@
+package io.github.ricardoasouz.referralhub.referral;
+
+import java.util.UUID;
+
+public class ReferralNotFoundException extends RuntimeException {
+
+    public ReferralNotFoundException(UUID id) {
+        super("Referral " + id + " was not found.");
+    }
+}

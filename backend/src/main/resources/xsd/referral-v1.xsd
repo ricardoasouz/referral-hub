@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Referral message, version 1.
+
+  A simplified format for this demo, inspired by GP-to-hospital electronic referrals.
+  It is not HL7 v2 or FHIR.
+
+  This schema enforces structure and value sets. Business rules (for example, a date of birth
+  in the past) are checked afterwards by Bean Validation, the same rules the JSON API uses.
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns="urn:referralhub:referral:v1"
+           targetNamespace="urn:referralhub:referral:v1"
+           elementFormDefault="qualified">
+
+    <xs:element name="referral" type="ReferralType"/>
+
+    <xs:complexType name="ReferralType">
+        <xs:sequence>
+            <xs:element name="patient" type="PatientType"/>
+            <xs:element name="referrer" type="ReferrerType"/>
+            <xs:element name="specialty" type="SpecialtyType"/>
+            <xs:element name="requestedPriority" type="PriorityType"/>
+            <xs:element name="clinicalSummary" type="SummaryType"/>
+        </xs:sequence>
+        <xs:attribute name="messageId" type="MessageIdType" use="required"/>
+    </xs:complexType>
+
+    <xs:complexType name="PatientType">
+        <xs:sequence>
+            <xs:element name="name" type="NameType"/>
+            <xs:element name="dateOfBirth" type="IsoDateType"/>
+            <xs:element name="healthIdentifier" type="HealthIdentifierType"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="ReferrerType">
+        <xs:sequence>
+            <xs:element name="name" type="NameType"/>
+            <xs:element name="practiceCode" type="PracticeCodeType"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:simpleType name="MessageIdType">
+        <xs:restriction base="xs:string">
+            <xs:maxLength value="64"/>
+            <xs:pattern value="[A-Za-z0-9._\-]+"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="NameType">
+        <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="120"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- xs:date also allows a time zone suffix; the pattern keeps it to plain yyyy-MM-dd. -->
+    <xs:simpleType name="IsoDateType">
+        <xs:restriction base="xs:date">
+            <xs:pattern value="\d{4}-\d{2}-\d{2}"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="HealthIdentifierType">
+        <xs:restriction base="xs:string">
+            <xs:pattern value="[A-Za-z0-9\-]{4,32}"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="PracticeCodeType">
+        <xs:restriction base="xs:string">
+            <xs:pattern value="[A-Z0-9]{3,16}"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="SpecialtyType">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="CARDIOLOGY"/>
+            <xs:enumeration value="DERMATOLOGY"/>
+            <xs:enumeration value="ENDOCRINOLOGY"/>
+            <xs:enumeration value="GASTROENTEROLOGY"/>
+            <xs:enumeration value="NEUROLOGY"/>
+            <xs:enumeration value="ORTHOPAEDICS"/>
+            <xs:enumeration value="RESPIRATORY"/>
+            <xs:enumeration value="RHEUMATOLOGY"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="PriorityType">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="URGENT"/>
+            <xs:enumeration value="SOON"/>
+            <xs:enumeration value="ROUTINE"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="SummaryType">
+        <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="4000"/>
+        </xs:restriction>
+    </xs:simpleType>
+</xs:schema>

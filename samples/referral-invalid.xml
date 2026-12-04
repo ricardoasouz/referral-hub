@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Invalid on purpose: a non-ISO date of birth and no <referrer> block. -->
+<referral xmlns="urn:referralhub:referral:v1" messageId="GP0421-2026-000188">
+    <patient>
+        <name>Conor Walsh</name>
+        <dateOfBirth>12/03/1984</dateOfBirth>
+        <healthIdentifier>IHI-1002-5521</healthIdentifier>
+    </patient>
+    <specialty>CARDIOLOGY</specialty>
+    <requestedPriority>SOON</requestedPriority>
+    <clinicalSummary>Missing referrer block and a date of birth in the wrong format.</clinicalSummary>
+</referral>

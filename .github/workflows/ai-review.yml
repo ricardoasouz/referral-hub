@@ -1,0 +1,38 @@
+# AI code review on pull requests, using the project's own review checklist.
+#
+# Opt-in, because it needs an API key: add the ANTHROPIC_API_KEY secret and set the repository
+# variable AI_REVIEW_ENABLED to "true" (Settings > Secrets and variables > Actions).
+# The review is advisory: a person still approves every merge.
+name: AI code review
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write
+  id-token: write
+
+jobs:
+  review:
+    if: vars.AI_REVIEW_ENABLED == 'true' && !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+
+            Review this pull request with the checklist in .claude/commands/pr-review.md and the rules in CLAUDE.md.
+            Concentrate on correctness, privacy (no patient data in logs, events or reports), XML parsing safety,
+            transactions and the outbox, and missing tests.
+            Post one summary comment with `gh pr comment`, and inline comments only for concrete problems.
+          claude_args: |
+            --max-turns 8
+            --allowedTools "Read,Glob,Grep,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*),mcp__github_inline_comment__create_inline_comment"

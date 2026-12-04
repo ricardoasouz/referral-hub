@@ -1,0 +1,85 @@
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+}
+
+.tile:hover {
+  border-color: var(--accent);
+}
+
+.tile-count {
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.tile-label {
+  color: var(--muted);
+}
+
+.tile-alert .tile-count {
+  color: var(--danger);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+.filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.filters label.checkbox {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 8px;
+}
+
+.row-overdue td:first-child {
+  box-shadow: inset 3px 0 0 var(--danger);
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.report {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+.report h2 {
+  margin: 0;
+}
+
+.report-result {
+  margin: 0;
+}

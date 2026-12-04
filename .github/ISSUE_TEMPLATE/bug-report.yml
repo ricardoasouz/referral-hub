@@ -1,0 +1,26 @@
+name: Bug or incident
+description: Something is broken or behaved unexpectedly
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Include the Problem Details response or the error message.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+  - type: input
+    id: correlation
+    attributes:
+      label: Correlation id
+      description: From the X-Correlation-Id response header or the error message. Never paste patient data.

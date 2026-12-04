@@ -1,0 +1,74 @@
+spring:
+  application:
+    name: referral-hub
+  datasource:
+    url: jdbc:postgresql://localhost:5432/referralhub
+    username: referralhub
+    password: referralhub
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Flyway owns the schema. Hibernate never creates or changes tables.
+      ddl-auto: none
+  flyway:
+    locations: classpath:db/migration
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      auto-offset-reset: earliest
+    producer:
+      properties:
+        # Fail fast when Kafka is down, so the outbox relay does not hold database locks for a minute.
+        "[max.block.ms]": 5000
+  batch:
+    job:
+      # Jobs run on demand (REST) or on schedule, never at startup.
+      enabled: false
+    jdbc:
+      initialize-schema: always
+  task:
+    scheduling:
+      pool:
+        # The outbox relay and the daily report must not wait for each other.
+        size: 2
+
+server:
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,sbom
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  pattern:
+    # Every log line carries the request's correlation id (see CorrelationIdFilter).
+    level: "%5p [%X{correlationId:-}]"
+
+referralhub:
+  time-zone: Europe/Dublin
+  kafka:
+    topic: referral-events
+    dead-letter-topic: referral-events.DLT
+    notification-group: gp-notifications
+  outbox:
+    # Set to false to stop the relay (tests call OutboxPublisher directly).
+    scheduling-enabled: true
+    poll-interval-ms: 1000
+    batch-size: 50
+  reports:
+    dir: ./reports
+    # Daily SLA breach report. Use "-" to disable.
+    sla-cron: "0 0 6 * * *"

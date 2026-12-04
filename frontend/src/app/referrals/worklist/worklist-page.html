@@ -1,0 +1,165 @@
+<section class="page-header">
+  <div>
+    <h1>Referral worklist</h1>
+    <p class="muted">Open referrals are sorted by waiting-time target. Overdue ones are flagged.</p>
+  </div>
+  <a class="button primary" routerLink="/referrals/new">New referral</a>
+</section>
+
+@if (stats(); as s) {
+  <section class="tiles" aria-label="Referral counts">
+    @for (status of tileStatuses; track status) {
+      <button type="button" class="tile" (click)="showStatus(status)">
+        <span class="tile-count">{{ s.byStatus[status] }}</span>
+        <span class="tile-label">{{ statusLabels[status] }}</span>
+      </button>
+    }
+    <button type="button" class="tile tile-alert" (click)="showOverdue()">
+      <span class="tile-count">{{ s.overdue }}</span>
+      <span class="tile-label">Past target</span>
+    </button>
+  </section>
+}
+
+<section class="card filters" aria-label="Filters">
+  <label>
+    Status
+    <select (change)="onStatusChange($event)">
+      <option value="" [selected]="!filter().status">Any</option>
+      @for (status of statuses; track status) {
+        <option [value]="status" [selected]="filter().status === status">
+          {{ statusLabels[status] }}
+        </option>
+      }
+    </select>
+  </label>
+  <label>
+    Priority
+    <select (change)="onPriorityChange($event)">
+      <option value="" [selected]="!filter().priority">Any</option>
+      @for (priority of priorities; track priority) {
+        <option [value]="priority" [selected]="filter().priority === priority">
+          {{ priorityLabels[priority] }}
+        </option>
+      }
+    </select>
+  </label>
+  <label>
+    Specialty
+    <select (change)="onSpecialtyChange($event)">
+      <option value="" [selected]="!filter().specialty">Any</option>
+      @for (specialty of specialties; track specialty) {
+        <option [value]="specialty" [selected]="filter().specialty === specialty">
+          {{ specialtyLabels[specialty] }}
+        </option>
+      }
+    </select>
+  </label>
+  <label class="checkbox">
+    <input type="checkbox" [checked]="filter().overdue" (change)="onOverdueChange($event)" />
+    Past target only
+  </label>
+  @if (hasFilter()) {
+    <button type="button" class="button link" (click)="clearFilter()">Clear filters</button>
+  }
+</section>
+
+<app-problem-message [problem]="problem()" />
+
+<section class="card">
+  @if (result(); as r) {
+    @if (r.items.length === 0) {
+      <p class="empty">No referrals match these filters.</p>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Reference</th>
+              <th scope="col">Patient</th>
+              <th scope="col">Specialty</th>
+              <th scope="col">Priority</th>
+              <th scope="col">Status</th>
+              <th scope="col">Received</th>
+              <th scope="col">Target date</th>
+              <th scope="col" class="numeric">Days waiting</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (referral of r.items; track referral.id) {
+              <tr [class.row-overdue]="referral.overdue">
+                <td>
+                  <a [routerLink]="['/referrals', referral.id]">{{ referral.reference }}</a>
+                </td>
+                <td>
+                  {{ referral.patientName }}
+                  <span class="muted small">{{ referral.maskedHealthIdentifier }}</span>
+                </td>
+                <td>{{ specialtyLabels[referral.specialty] }}</td>
+                <td>
+                  <span class="badge priority-{{ referral.priority.toLowerCase() }}">
+                    {{ priorityLabels[referral.priority] }}
+                  </span>
+                </td>
+                <td>
+                  <span class="badge status">{{ statusLabels[referral.status] }}</span>
+                </td>
+                <td>{{ referral.receivedOn | date: 'd MMM y' }}</td>
+                <td>
+                  {{ referral.slaDueDate | date: 'd MMM y' }}
+                  @if (referral.overdue) {
+                    <span class="badge overdue">Overdue</span>
+                  }
+                </td>
+                <td class="numeric">{{ referral.daysWaiting }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <nav class="pager" aria-label="Pages">
+        <button
+          type="button"
+          class="button"
+          [disabled]="r.page === 0 || loading()"
+          (click)="goToPage(r.page - 1)"
+        >
+          Previous
+        </button>
+        <span class="muted"
+          >Page {{ r.page + 1 }} of {{ r.totalPages || 1 }} · {{ r.totalItems }} referrals</span
+        >
+        <button
+          type="button"
+          class="button"
+          [disabled]="r.page + 1 >= r.totalPages || loading()"
+          (click)="goToPage(r.page + 1)"
+        >
+          Next
+        </button>
+      </nav>
+    }
+  } @else if (loading()) {
+    <p class="muted">Loading…</p>
+  }
+</section>
+
+<section class="card report">
+  <div>
+    <h2>Waiting-time report</h2>
+    <p class="muted">
+      Runs the Spring Batch job that lists open referrals past their target, as a CSV for service
+      managers. It also runs every morning on a schedule.
+    </p>
+  </div>
+  <button type="button" class="button" [disabled]="reportRunning()" (click)="runReport()">
+    {{ reportRunning() ? 'Running…' : 'Run report for today' }}
+  </button>
+  @if (report(); as result) {
+    <p class="report-result" aria-live="polite">
+      {{ result.rows }} referral(s) past target on {{ result.runDate | date: 'd MMM y' }}.
+      <a [href]="result.downloadUrl" download>Download CSV</a>
+    </p>
+  }
+  <app-problem-message [problem]="reportProblem()" />
+</section>

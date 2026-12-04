@@ -1,0 +1,147 @@
+<p><a routerLink="/">← Back to the worklist</a></p>
+
+<section class="page-header">
+  <div>
+    <h1>New referral</h1>
+    <p class="muted">The same API accepts JSON and XML. Use fictional data only.</p>
+  </div>
+</section>
+
+<div class="tabs" role="tablist" aria-label="Intake channel">
+  <button
+    type="button"
+    role="tab"
+    [attr.aria-selected]="mode() === 'form'"
+    [class.active]="mode() === 'form'"
+    (click)="setMode('form')"
+  >
+    Form (JSON API)
+  </button>
+  <button
+    type="button"
+    role="tab"
+    [attr.aria-selected]="mode() === 'xml'"
+    [class.active]="mode() === 'xml'"
+    (click)="setMode('xml')"
+  >
+    XML message
+  </button>
+</div>
+
+<app-problem-message [problem]="problem()" />
+
+@if (mode() === 'form') {
+  <form class="card referral-form" [formGroup]="form" (ngSubmit)="submitForm()" novalidate>
+    <fieldset formGroupName="patient">
+      <legend>Patient</legend>
+      <label>
+        Name
+        <input formControlName="name" autocomplete="off" />
+        @if (showError('patient.name')) {
+          <span class="field-error">Enter the patient's name.</span>
+        }
+      </label>
+      <label>
+        Date of birth
+        <input type="date" formControlName="dateOfBirth" />
+        @if (showError('patient.dateOfBirth')) {
+          <span class="field-error">Enter the date of birth.</span>
+        }
+      </label>
+      <label>
+        Health identifier
+        <input formControlName="healthIdentifier" placeholder="IHI-0000-0000" autocomplete="off" />
+        @if (showError('patient.healthIdentifier')) {
+          <span class="field-error">4 to 32 letters, digits or hyphens.</span>
+        }
+      </label>
+    </fieldset>
+
+    <fieldset formGroupName="referrer">
+      <legend>Referring GP</legend>
+      <label>
+        Name
+        <input formControlName="name" />
+        @if (showError('referrer.name')) {
+          <span class="field-error">Enter the GP's name.</span>
+        }
+      </label>
+      <label>
+        Practice code
+        <input formControlName="practiceCode" placeholder="GP0421" />
+        @if (showError('referrer.practiceCode')) {
+          <span class="field-error">3 to 16 upper-case letters or digits.</span>
+        }
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Referral</legend>
+      <label>
+        Specialty
+        <select formControlName="specialty">
+          @for (specialty of specialties; track specialty) {
+            <option [value]="specialty">{{ specialtyLabels[specialty] }}</option>
+          }
+        </select>
+      </label>
+      <label>
+        Requested priority
+        <select formControlName="requestedPriority">
+          @for (priority of priorities; track priority) {
+            <option [value]="priority">{{ priorityLabels[priority] }}</option>
+          }
+        </select>
+      </label>
+      <label class="wide">
+        Clinical summary
+        <textarea formControlName="clinicalSummary" rows="4"></textarea>
+        @if (showError('clinicalSummary')) {
+          <span class="field-error">Describe the reason for referral.</span>
+        }
+      </label>
+      <label class="wide">
+        Message id
+        <input formControlName="messageId" />
+        <span class="muted small">
+          The sending system's idempotency key: resending the same id returns the existing referral.
+        </span>
+      </label>
+    </fieldset>
+
+    <div class="form-actions">
+      <button type="submit" class="button primary" [disabled]="busy()">
+        {{ busy() ? 'Sending…' : 'Send referral' }}
+      </button>
+    </div>
+  </form>
+} @else {
+  <section class="card xml-panel">
+    <p class="muted">
+      Paste a message that follows <code>referral-v1.xsd</code>. Schema errors come back with line
+      numbers.
+    </p>
+    <div class="xml-examples">
+      <button type="button" class="button link" (click)="loadValidExample()">
+        Load a valid example
+      </button>
+      <button type="button" class="button link" (click)="loadInvalidExample()">
+        Load an invalid example
+      </button>
+    </div>
+    <label class="visually-hidden" for="xml-message">XML message</label>
+    <textarea
+      id="xml-message"
+      class="code"
+      rows="18"
+      spellcheck="false"
+      [value]="xml()"
+      (input)="onXmlInput($event)"
+    ></textarea>
+    <div class="form-actions">
+      <button type="button" class="button primary" [disabled]="busy()" (click)="submitXml()">
+        {{ busy() ? 'Sending…' : 'Send XML message' }}
+      </button>
+    </div>
+  </section>
+}

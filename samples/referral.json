@@ -1,0 +1,15 @@
+{
+  "messageId": "GP1187-2026-000042",
+  "patient": {
+    "name": "Niamh Kelly",
+    "dateOfBirth": "1990-07-21",
+    "healthIdentifier": "IHI-3390-1184"
+  },
+  "referrer": {
+    "name": "Dr Maeve Keane",
+    "practiceCode": "GP1187"
+  },
+  "specialty": "DERMATOLOGY",
+  "requestedPriority": "SOON",
+  "clinicalSummary": "Changing pigmented lesion on the left forearm. Fictional example."
+}

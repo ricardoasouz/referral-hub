@@ -1,0 +1,183 @@
+<p><a routerLink="/">← Back to the worklist</a></p>
+
+<app-problem-message [problem]="loadProblem()" />
+
+@if (referral(); as r) {
+  <section class="page-header">
+    <div>
+      <h1>{{ r.reference }}</h1>
+      <p class="badges">
+        <span class="badge status">{{ statusLabels[r.status] }}</span>
+        <span class="badge priority-{{ r.priority.toLowerCase() }}">{{
+          priorityLabels[r.priority]
+        }}</span>
+        @if (r.overdue) {
+          <span class="badge overdue">Past target</span>
+        }
+        <span class="muted small"
+          >via {{ channelLabels[r.channel] }} · message {{ r.messageId }}</span
+        >
+      </p>
+    </div>
+  </section>
+
+  <div class="layout">
+    <div class="main-column">
+      <section class="card">
+        <h2>Referral</h2>
+        <dl class="facts">
+          <dt>Patient</dt>
+          <dd>{{ r.patientName }}, born {{ r.patientDateOfBirth | date: 'd MMM y' }}</dd>
+          <dt>Health identifier</dt>
+          <dd>
+            <code>{{ r.healthIdentifier }}</code>
+          </dd>
+          <dt>Referred by</dt>
+          <dd>{{ r.referrerName }} ({{ r.referrerPracticeCode }})</dd>
+          <dt>Specialty</dt>
+          <dd>{{ specialtyLabels[r.specialty] }}</dd>
+          <dt>Requested priority</dt>
+          <dd>{{ priorityLabels[r.requestedPriority] }}</dd>
+          @if (r.triagedPriority) {
+            <dt>Triaged priority</dt>
+            <dd>{{ priorityLabels[r.triagedPriority] }}</dd>
+          }
+          <dt>Received</dt>
+          <dd>{{ r.receivedOn | date: 'd MMM y' }} · waiting {{ r.daysWaiting }} day(s)</dd>
+          <dt>Target date</dt>
+          <dd>{{ r.slaDueDate | date: 'd MMM y' }}</dd>
+          @if (r.appointmentDate) {
+            <dt>Appointment</dt>
+            <dd>{{ r.appointmentDate | date: 'd MMM y' }}</dd>
+          }
+          @if (r.rejectionReason) {
+            <dt>Rejection reason</dt>
+            <dd>{{ r.rejectionReason }}</dd>
+          }
+        </dl>
+        <h3>Clinical summary</h3>
+        <p class="summary">{{ r.clinicalSummary }}</p>
+      </section>
+
+      <section class="card">
+        <h2>History</h2>
+        <ol class="timeline">
+          @for (change of r.history; track $index) {
+            <li>
+              <strong>{{ statusLabels[change.toStatus] }}</strong>
+              <span class="muted small"
+                >{{ change.changedAt | date: 'd MMM y, HH:mm' }} · {{ change.changedBy }}</span
+              >
+              @if (change.note) {
+                <div>{{ change.note }}</div>
+              }
+            </li>
+          }
+        </ol>
+      </section>
+
+      <section class="card">
+        <div class="section-title">
+          <h2>GP notifications</h2>
+          <button type="button" class="button link" (click)="load()">Refresh</button>
+        </div>
+        <p class="muted small">
+          Sent asynchronously through Kafka, so they can take a moment to appear.
+        </p>
+        @if (r.notifications.length) {
+          <ul class="notifications">
+            @for (notification of r.notifications; track $index) {
+              <li>
+                {{ notification.message }}
+                <span class="muted small">{{
+                  notification.receivedAt | date: 'd MMM y, HH:mm:ss'
+                }}</span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="empty">No notifications yet.</p>
+        }
+      </section>
+    </div>
+
+    <aside class="side-column">
+      <section class="card actions">
+        <h2>Actions</h2>
+        <p class="muted small">
+          Recorded as <strong>{{ user.name() }}</strong> (change it in the header).
+        </p>
+
+        <app-problem-message [problem]="actionProblem()" />
+        @if (staleVersion()) {
+          <button type="button" class="button" (click)="load()">Reload the latest version</button>
+        }
+
+        @if (canTriage()) {
+          <form [formGroup]="triageForm" (ngSubmit)="triage(r)">
+            <h3>Triage</h3>
+            <label>
+              Priority
+              <select formControlName="priority">
+                @for (priority of priorities; track priority) {
+                  <option [value]="priority">{{ priorityLabels[priority] }}</option>
+                }
+              </select>
+            </label>
+            <label>
+              Note (optional)
+              <textarea formControlName="note" rows="2"></textarea>
+            </label>
+            <button type="submit" class="button primary" [disabled]="busy() || triageForm.invalid">
+              Triage
+            </button>
+          </form>
+        }
+
+        @if (canSchedule()) {
+          <form [formGroup]="scheduleForm" (ngSubmit)="schedule(r)">
+            <h3>Book appointment</h3>
+            <label>
+              Appointment date
+              <input type="date" formControlName="appointmentDate" />
+            </label>
+            <button
+              type="submit"
+              class="button primary"
+              [disabled]="busy() || scheduleForm.invalid"
+            >
+              Book appointment
+            </button>
+          </form>
+        }
+
+        @if (canComplete()) {
+          <div>
+            <h3>Complete</h3>
+            <p class="muted small">Mark the referral as seen and closed.</p>
+            <button type="button" class="button primary" [disabled]="busy()" (click)="complete(r)">
+              Complete
+            </button>
+          </div>
+        }
+
+        @if (canReject()) {
+          <form [formGroup]="rejectForm" (ngSubmit)="reject(r)">
+            <h3>Reject</h3>
+            <label>
+              Reason
+              <textarea formControlName="reason" rows="2"></textarea>
+            </label>
+            <button type="submit" class="button danger" [disabled]="busy() || rejectForm.invalid">
+              Reject
+            </button>
+          </form>
+        }
+
+        @if (!canTriage() && !canSchedule() && !canComplete() && !canReject()) {
+          <p class="empty">This referral is closed. No further actions.</p>
+        }
+      </section>
+    </aside>
+  </div>
+}

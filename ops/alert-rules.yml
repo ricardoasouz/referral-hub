@@ -1,0 +1,43 @@
+# Alert rules. Each one links to its entry in docs/runbook.md.
+groups:
+  - name: referral-hub
+    rules:
+      - alert: ReferralHubDown
+        expr: sum(up{job="referral-hub"}) == 0
+        for: 2m
+        labels:
+          severity: page
+        annotations:
+          summary: No Referral Hub instance is answering the Prometheus scrape.
+          runbook: docs/runbook.md#referralhubdown
+
+      - alert: OutboxBacklogGrowing
+        expr: max(referralhub_outbox_pending) > 100 and max(deriv(referralhub_outbox_pending[10m])) > 0
+        for: 10m
+        labels:
+          severity: ticket
+        annotations:
+          summary: Events are piling up in the outbox; GP notifications are delayed.
+          runbook: docs/runbook.md#outboxbackloggrowing
+
+      - alert: IntakeRejectionRateHigh
+        expr: |
+          sum(rate(http_server_requests_seconds_count{uri="/api/referrals", method="POST", status="400"}[15m]))
+            / sum(rate(http_server_requests_seconds_count{uri="/api/referrals", method="POST"}[15m])) > 0.2
+        for: 15m
+        labels:
+          severity: ticket
+        annotations:
+          summary: More than 20% of incoming referrals are rejected; a sending system may have changed its format.
+          runbook: docs/runbook.md#intakerejectionratehigh
+
+      - alert: ApiServerErrors
+        expr: |
+          sum(rate(http_server_requests_seconds_count{job="referral-hub", status=~"5.."}[5m]))
+            / sum(rate(http_server_requests_seconds_count{job="referral-hub"}[5m])) > 0.05
+        for: 5m
+        labels:
+          severity: page
+        annotations:
+          summary: More than 5% of API requests are failing with a server error.
+          runbook: docs/runbook.md#apiservererrors
