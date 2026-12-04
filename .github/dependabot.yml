@@ -46,7 +46,7 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: node
         update-types: ["version-update:semver-major"]
-      # The build image's tag carries its JDK ("3.9-eclipse-temurin-21"), and a Maven minor bump can change that
-      # JDK. The floating "3.9" tag already picks up Maven patch releases.
+      # The build image's tag carries its JDK ("3.9-eclipse-temurin-21"). Dependabot proposes other JDKs as a tag
+      # change it cannot classify as major or minor (it opened 21 -> 26), so no rule by update type can stop it.
+      # The floating tag already gets every Maven 3.9 and JDK 21 patch on each build; it changes with RH-16.
       - dependency-name: maven
-        update-types: ["version-update:semver-major", "version-update:semver-minor"]
