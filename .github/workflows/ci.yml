@@ -59,6 +59,23 @@ jobs:
       - run: npm run test:ci
       - run: npm run build
 
+  containers:
+    name: Container images (full stack)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Builds both images and waits until every service reports healthy, so base-image bumps and healthcheck
+      # changes are tested too, not only the code. This job caught a healthcheck that could never pass.
+      - name: Build and start everything in containers
+        run: docker compose --profile full up -d --build --wait --wait-timeout 300
+      - name: Smoke test through the UI's nginx
+        run: |
+          curl -sf http://localhost:4200/ > /dev/null
+          curl -sf "http://localhost:4200/api/referrals?size=1" > /dev/null
+      - name: Container logs
+        if: failure()
+        run: docker compose --profile full logs --no-color
+
   security:
     name: Security scans
     runs-on: ubuntu-latest
