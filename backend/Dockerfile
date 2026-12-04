@@ -8,7 +8,7 @@ COPY src src
 RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp -DskipTests package
 
 # ---- run ----
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 RUN addgroup -S app && adduser -S app -G app \
     && mkdir -p /app/reports && chown app:app /app/reports
 WORKDIR /app
