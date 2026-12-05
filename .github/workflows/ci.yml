@@ -65,7 +65,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       # Builds both images and waits until every service reports healthy, so base-image bumps and healthcheck
-      # changes are tested too, not only the code. This job caught a healthcheck that could never pass.
+      # changes are tested too, not only the code. Added after waiting for the healthchecks locally exposed a UI
+      # healthcheck that could never pass.
       - name: Build and start everything in containers
         run: docker compose --profile full up -d --build --wait --wait-timeout 300
       - name: Smoke test through the UI's nginx
