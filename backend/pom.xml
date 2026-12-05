@@ -22,6 +22,10 @@
         <java.version>21</java.version>
         <springdoc.version>2.10.1</springdoc.version>
         <jacoco.version>0.8.16</jacoco.version>
+        <!-- Overrides the 42.7.11 that Spring Boot 3.5.16 manages, which has CVE-2026-54291 (SCRAM channel-binding
+             downgrade, fixed in 42.7.12). Spring Boot 3.5 gets no more releases, so the override stays until the
+             Spring Boot 4 migration (RH-7); remove it then if Boot manages a fixed version. -->
+        <postgresql.version>42.7.15</postgresql.version>
     </properties>
 
     <dependencies>
@@ -56,6 +60,8 @@
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
+            <!-- Named here, not only in the property, so Dependabot sees the version and keeps it current. -->
+            <version>${postgresql.version}</version>
             <scope>runtime</scope>
         </dependency>
 

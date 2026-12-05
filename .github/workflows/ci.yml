@@ -73,6 +73,13 @@ jobs:
         run: |
           curl -sf http://localhost:4200/ > /dev/null
           curl -sf "http://localhost:4200/api/referrals?size=1" > /dev/null
+      - name: Containers run as non-root users
+        run: |
+          for service in app web; do
+            uid=$(docker compose --profile full exec -T "$service" id -u)
+            echo "$service runs as uid $uid"
+            test "$uid" != 0
+          done
       - name: Container logs
         if: failure()
         run: docker compose --profile full logs --no-color
@@ -91,8 +98,9 @@ jobs:
         uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      # Results go to the repository's Security tab rather than failing the build;
-      # Dependabot opens the upgrade pull requests.
+      # Results go to the repository's Security tab rather than failing the build, so a newly published CVE does
+      # not block unrelated changes. Open alerts there are fixed like bugs: a version Spring Boot manages is
+      # overridden in pom.xml (see postgresql.version).
       - name: Dependency and configuration scan (Trivy)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:

@@ -12,6 +12,8 @@ RUN npm run build
 FROM nginxinc/nginx-unprivileged:1.31-alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /workspace/dist/referral-hub-web/browser /usr/share/nginx/html
+# The base image already runs as nginx (uid 101); saying so here keeps it explicit for scanners and reviewers.
+USER 101
 EXPOSE 8080
 # 127.0.0.1, not localhost: in this image localhost resolves to ::1 first, and nginx listens on IPv4 only.
 HEALTHCHECK --interval=15s --timeout=3s --retries=5 CMD wget -qO- http://127.0.0.1:8080/ > /dev/null || exit 1
